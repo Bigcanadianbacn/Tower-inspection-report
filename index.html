@@ -1504,7 +1504,7 @@ await save({photoCount:photos.length+n,importNote:[`${n} of ${pics.length} ${aga
 /* ==== MICROSOFT SIGN-IN START: read-only browsing of the signed-in work OneDrive, for photo import only ====
    Fill in both IDs from the Microsoft Entra app registration. Neither is a secret. Never put a client secret here.
    Registration: platform "Single-page application", redirect URI = MS_REDIRECT on GitHub, delegated permission Files.Read. */
-var MS_CLIENT_ID="",MS_TENANT_ID="organizations",MS_SCOPE="openid profile offline_access Files.Read",MS_GRAPH="https://graph.microsoft.com/v1.0";
+var MS_CLIENT_ID="0be61b0c-df38-43d7-8f84-3070c040bc44",MS_TENANT_ID="c8ed0b67-2c8f-440f-9a50-7183fd0a7b80",MS_SCOPE="openid profile offline_access Files.Read",MS_GRAPH="https://graph.microsoft.com/v1.0";
 var MS_REDIRECT=/\.github\.io$/.test(location.hostname)?"https://bigcanadianbacn.github.io/Tower-inspection-report/":location.origin+location.pathname.replace(/index\.html$/,"");
 function msRead(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}}
 function msWrite(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}dispatchEvent(new Event("ms-auth"))}
