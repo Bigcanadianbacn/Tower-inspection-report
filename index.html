@@ -1549,7 +1549,7 @@ function lv3Folders(base,lv){let out=[...base],after=(id,f)=>{let i=out.findInde
 function lv3ShowFolder(f,level){return!LV3_FOLDER_IDS.has(f.id)||!!(f.id==="guys"?fm(level).guy:fm(level).rev)}
 
 var LV3_GUYS=[1,2,3,4,5],LV3_LEGS=["A","B","C"];
-var LV3_TENSION=[["level","Guy level (ft)"],["size","Guy size (\")"],["shackle","Shackle size (\")"],["turnbuckle","Turnbuckle size (\")"],["shaft","Anchor shaft size (\")"],["t1","Tension 1 (N)"],["t2","Tension 2 (N)"],["avg","Average tension"]];
+var LV3_TENSION=[["level","Guy level (ft)"],["size","Guy size (\")"],["shackle","Shackle size (\")"],["turnbuckle","Turnbuckle size (\")"],["shaft","Anchor shaft size (\")"],["t1","Tension 1 (kips)"],["t2","Tension 2 (kips)"],["avg","Average tension (kips)"]];
 var LV3_SHACKLE=[["level","Level (ft)"],["type","Type"],["size","Size (\")"],["grade","Grade"],["qty","Qty"]];
 var LV3_ANCHOR=[["front","Front piles dimensions"],["back","Back piles dimensions"],["ibeam","I-beam dimensions"],["plate","Anchor plate dimensions"],["gusset","Gusset dimensions"],["distance","Distance between top and bottom gussets"]];
 var LV3_SECTION=[["height","Section height (ft)"],["panels","# Panel / section"],["panelType","Panel type"],["leg","Leg size (\")"],["diag","Diag. size (\")"],["horiz","Horiz. size (\")"],["faceTopIn","Facewidth top height (\")"],["faceBottomIn","Facewidth bottom height (\")"],["bolt","Bolt size (dia. / length) (\")"],["grade","Grade"],["qty","Qty"],["splice","Splice plate (size + thick) (\")"]];
@@ -1566,7 +1566,9 @@ var LV3_SHOTS=[["Overview of the site",["Overview of the tower + building + the 
 
 var LV3_DEFL_NOTE="Type in by hand until we get the formula.";
 function lv3Num(v){let s=String(v??"").replace(/[,\s]/g,"");return s!==""&&Number.isFinite(Number(s))?Number(s):null}
-function lv3Avg(row){if((row?.avg??"").trim())return row.avg;let a=lv3Num(row?.t1),b=lv3Num(row?.t2);return a==null||b==null?"":String(Math.round((a+b)/2*10)/10)}
+/* The column says kips, so a typed "kips" is dropped. */
+function lv3Kips(row){let out={...row};for(let k of["t1","t2","avg"])if(typeof out[k]==="string")out[k]=out[k].replace(/\s*kips?\s*$/i,"");return out}
+function lv3Avg(raw){let row=lv3Kips(raw);if((row?.avg??"").trim())return row.avg;let a=lv3Num(row?.t1),b=lv3Num(row?.t2);return a==null||b==null?"":((a+b)/2+1e-9).toFixed(2)}
 function lv3Has(v){if(v==null||v===!1)return!1;if(typeof v==="string")return!!v.trim();if(Array.isArray(v))return v.some(lv3Has);if(typeof v==="object")return Object.entries(v).some(([k,x])=>k!=="id"&&lv3Has(x));return!0}
 function lv3GuyLevels(report){if(!fm(report.info.level).guy)return[];let d=report.l3??{},rows=[...LV3_LEGS.flatMap((x,i)=>LV3_GUYS.map(n=>d.tension?.[i]?.[n]?.level)),...LV3_GUYS.map(n=>d.shackle?.[n]?.level)];return[...new Set(rows.map(lv3Num).filter(n=>n>0))]}
 
@@ -1646,7 +1648,7 @@ function SsDefl({d}){let B="border border-ink px-1 py-1",v=(p,k)=>d?.[p]?.[k]||"
 function lv3Pages(kids,report,photos,all){let lv=report.info.level,F=fm(lv),l3=F.n==="3";if(!F.rev)return kids;
 let[head,cover,site,obs,loading,profile,photoPages,layout,issues,foot]=kids,d=report.l3??{},cells=(fields,row)=>fields.map(([k])=>row?.[k]),show=v=>all||lv3Has(v);
 return[head,cover,site,obs,profile,
-F.guy&&show(d.tension)&&(0,j.jsxs)(Lv3Page,{lv,title:"Guy tensions and anchors",children:[[0,1,2].filter(i=>all||lv3Has(d.tension?.[i])).map(i=>(0,j.jsxs)("div",{className:"keep mt-4",children:[(0,j.jsxs)("p",{className:"text-sm",children:[(0,j.jsx)("strong",{children:"Anchor location: "}),d.tension?.[i]?.location||"\u2014"]}),(0,j.jsx)(Lv3Table,{wide:!0,office:[8],head:["",...LV3_TENSION.map(f=>f[1])],rows:LV3_GUYS.map(n=>{let r=d.tension?.[i]?.[n];return[`Guy ${n}`,...cells(LV3_TENSION,{...r,avg:lv3Avg(r)})]})})]},i)),(0,j.jsx)(Lv3Office,{})]},"tension"),
+F.guy&&show(d.tension)&&(0,j.jsxs)(Lv3Page,{lv,title:"Guy tensions and anchors",children:[[0,1,2].filter(i=>all||lv3Has(d.tension?.[i])).map(i=>(0,j.jsxs)("div",{className:"keep mt-4",children:[(0,j.jsxs)("p",{className:"text-sm",children:[(0,j.jsx)("strong",{children:"Anchor location: "}),d.tension?.[i]?.location||"\u2014"]}),(0,j.jsx)(Lv3Table,{wide:!0,office:[8],head:["",...LV3_TENSION.map(f=>f[1])],rows:LV3_GUYS.map(n=>{let r=d.tension?.[i]?.[n];return[`Guy ${n}`,...cells(LV3_TENSION,{...lv3Kips(r),avg:lv3Avg(r)})]})})]},i)),(0,j.jsx)(Lv3Office,{})]},"tension"),
 F.guy&&show(d.shackle)&&(0,j.jsx)(Lv3Page,{lv,title:"Guy wires \u2013 shackle anchor",children:(0,j.jsx)(Lv3Table,{head:["",...LV3_SHACKLE.map(f=>f[1])],rows:LV3_GUYS.map(n=>[`Guy ${n}`,...cells(LV3_SHACKLE,d.shackle?.[n])])})},"shackle"),
 F.guy&&show(d.anchors)&&(0,j.jsx)(Lv3Page,{lv,title:"Guy wires anchor",children:LV3_LEGS.filter(l=>show(d.anchors?.[l])).map(l=>(0,j.jsx)(Lv3Card,{title:`Guy wire anchor \u2013 Leg ${l}`,fields:LV3_ANCHOR,row:d.anchors?.[l],photos},l))},"anchors"),
 l3&&show(d.sections)&&(0,j.jsx)(Lv3Page,{lv,title:"Section throughout tower list",children:(0,j.jsx)(Lv3Table,{wide:!0,head:["#",...LV3_SECTION.map(f=>f[1])],rows:(d.sections?.length?d.sections:[{}]).map((r,i)=>[String(i+1),...cells(LV3_SECTION,lv3SecIn(r))])})},"sections"),
